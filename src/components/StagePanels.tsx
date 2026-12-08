@@ -1,4 +1,4 @@
-import { ArrowLeftRight, Check, CircleAlert, Download, Eraser, ExternalLink, FlipHorizontal2, Pause, Play, Plus, Search, X } from "lucide-react";
+import { ArrowUpDown, Check, CircleAlert, Download, Eraser, ExternalLink, FlipHorizontal2, Pause, Play, Plus, Search, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type Dispatch } from "react";
 import type { GameData } from "../data/schema";
 import type { BoardPayload, ProPreset, SimulateFightResult } from "../engine/types";
@@ -55,6 +55,7 @@ export function WinStrip({
   names,
   preset,
   pristine,
+  swapped,
   ready,
   before,
 }: {
@@ -62,6 +63,7 @@ export function WinStrip({
   names: [string, string];
   preset: ProPreset | null;
   pristine: boolean;
+  swapped: boolean;
   ready: boolean;
   /** Win rate before the last applied counterfactual, for the swing marker. */
   before: number | null;
@@ -74,13 +76,14 @@ export function WinStrip({
 
   let verdict: { tone: "gain" | "brass" | "plain"; text: string; icon: "check" | "alert" | null } | null = null;
   if (result && preset) {
-    const realName = preset.real_winner === "A" ? names[0] : names[1];
+    const effectiveRealWinner = swapped ? (preset.real_winner === "A" ? "B" : "A") : preset.real_winner;
+    const realName = effectiveRealWinner === "A" ? names[0] : names[1];
     if (!pristine) {
       verdict = { tone: "plain", text: `Edited · the VOD went to ${realName}`, icon: null };
     } else {
       const simWinner = result.win_rate_a >= 0.5 ? "A" : "B";
       verdict =
-        simWinner === preset.real_winner
+        simWinner === effectiveRealWinner
           ? { tone: "gain", text: `Matches the VOD · ${realName} won`, icon: "check" }
           : { tone: "brass", text: `Upset · the VOD went to ${realName}`, icon: "alert" };
     }
@@ -169,6 +172,7 @@ export function TeamBar({
   name,
   board,
   dispatch,
+  onSwap,
   disabled,
 }: {
   data: GameData;
@@ -176,6 +180,7 @@ export function TeamBar({
   name: string;
   board: BoardPayload;
   dispatch: Dispatch<FightAction>;
+  onSwap?: () => void;
   disabled: boolean;
 }) {
   const [open, setOpen] = useState<number | null>(null);
@@ -245,8 +250,16 @@ export function TeamBar({
           <Eraser size={15} />
         </button>
         {team === 1 && (
-          <button type="button" className="icon-btn" title="Swap sides" aria-label="Swap sides" disabled={disabled} onClick={() => dispatch({ type: "swapSides" })}>
-            <ArrowLeftRight size={15} />
+          <button
+            type="button"
+            className="btn btn-quiet teambar-swap"
+            title="Swap top and bottom boards so you can optimize this opponent's side (S)"
+            aria-label="Swap boards"
+            disabled={disabled}
+            onClick={() => (onSwap ? onSwap() : dispatch({ type: "swapSides" }))}
+          >
+            <ArrowUpDown size={13} aria-hidden="true" />
+            <span>Swap</span>
           </button>
         )}
       </div>
@@ -645,6 +658,7 @@ export function ShortcutList() {
     ["Space", "Play or pause the replay"],
     ["R", "Re-simulate with a fresh seed"],
     ["O", "Find winning plays"],
+    ["S", "Swap top and bottom boards (optimize opponent)"],
     ["M", "Mirror your board"],
     ["B", "Switch between board and replay"],
     ["G", "Export the replay as a GIF"],

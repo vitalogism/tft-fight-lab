@@ -17,6 +17,7 @@ interface Snapshot {
   stage: number;
   confidence: Record<string, number>;
   pristine: boolean;
+  swapped: boolean;
 }
 
 export interface FightState extends Snapshot {
@@ -27,7 +28,7 @@ export interface FightState extends Snapshot {
 }
 
 export type FightAction =
-  | { type: "load"; boards: [BoardPayload, BoardPayload]; stage: number; source: FightSource; confidence?: Record<string, number>; keepHistory?: boolean; pristine?: boolean }
+  | { type: "load"; boards: [BoardPayload, BoardPayload]; stage: number; source: FightSource; confidence?: Record<string, number>; keepHistory?: boolean; pristine?: boolean; swapped?: boolean }
   | { type: "move"; team: Team; from: number; to: number }
   | { type: "place"; team: Team; slot: number; championId: number }
   | { type: "remove"; team: Team; slot: number }
@@ -128,7 +129,7 @@ function dropConfidence(confidence: Record<string, number>, team: Team, slot: nu
 }
 
 function snapshot(state: FightState): Snapshot {
-  return { boards: state.boards, stage: state.stage, confidence: state.confidence, pristine: state.pristine };
+  return { boards: state.boards, stage: state.stage, confidence: state.confidence, pristine: state.pristine, swapped: state.swapped };
 }
 
 /** Commit an edit: push the old state on the undo stack and mark the fight as edited. */
@@ -159,6 +160,7 @@ export function initialState(): FightState {
     stage: 4,
     confidence: {},
     pristine: true,
+    swapped: false,
     source: { kind: "blank", label: "Blank board" },
     selection: null,
     past: [],
@@ -175,6 +177,7 @@ export function fightReducer(state: FightState, action: FightAction): FightState
         stage: Math.max(2, Math.min(7, Math.round(action.stage) || 4)),
         confidence: action.confidence ?? {},
         pristine: action.pristine ?? true,
+        swapped: action.swapped ?? false,
         source: action.source,
         selection: null,
         past: action.keepHistory ? [...state.past.slice(-(HISTORY_LIMIT - 1)), snapshot(state)] : [],
@@ -252,11 +255,15 @@ export function fightReducer(state: FightState, action: FightAction): FightState
       if (state.boards[action.team].units.length === 0) return state;
       return commit(state, { boards: setBoard(state, action.team, emptyBoard()), selection: null });
     case "swapSides":
-      return commit(state, {
+      return {
+        ...state,
         boards: [state.boards[1], state.boards[0]],
+        swapped: !state.swapped,
         confidence: Object.fromEntries(Object.entries(state.confidence).map(([key, value]) => [`${1 - Number(key[0])}${key.slice(1)}`, value])),
         selection: state.selection ? { team: (1 - state.selection.team) as Team, slot: state.selection.slot } : null,
-      });
+        past: [...state.past.slice(-(HISTORY_LIMIT - 1)), snapshot(state)],
+        future: [],
+      };
     case "spotlight":
       return commit(state, { boards: setBoard(state, action.team, withChoices(state.boards[action.team], { spotlight_slot: action.slot })) });
     case "summon": {

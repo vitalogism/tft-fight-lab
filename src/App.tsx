@@ -1,4 +1,4 @@
-import { CircleHelp, Link2, Redo2, RefreshCw, Undo2 } from "lucide-react";
+import { ArrowUpDown, CircleHelp, Link2, Redo2, RefreshCw, Undo2 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { CaptureStage, type CaptureHandle } from "./components/CaptureStage";
 import { Plate, type PlateHandle } from "./components/Plate";
@@ -169,7 +169,8 @@ function Studio({ data }: { data: GameData }) {
     () => (fight.source.kind === "preset" || fight.source.kind === "shared" ? (data.presets.find((p) => p.id === fight.source.presetId) ?? null) : null),
     [fight.source, data.presets],
   );
-  const names: [string, string] = [preset?.team_a_name || "Your board", preset?.team_b_name || "Opponent"];
+  const baseNames: [string, string] = [preset?.team_a_name || "Your board", preset?.team_b_name || "Opponent"];
+  const names: [string, string] = fight.swapped ? [baseNames[1], baseNames[0]] : baseNames;
   const fightKey = useMemo(() => JSON.stringify([fight.boards, fight.stage]), [fight.boards, fight.stage]);
   const bothFielded = fight.boards[0].units.length > 0 && fight.boards[1].units.length > 0;
 
@@ -239,14 +240,18 @@ function Studio({ data }: { data: GameData }) {
       if (!shared) return false;
       resetAnalysis();
       const linked = shared.presetId ? data.presets.find((p) => p.id === shared.presetId) : undefined;
-      // A shared preset link may carry edits; only an untouched copy keeps the VOD verdict.
-      const untouched = !linked || JSON.stringify([normalizeBoard(shared.boardA), normalizeBoard(shared.boardB)]) === JSON.stringify([normalizeBoard(linked.board_a), normalizeBoard(linked.board_b)]);
+      // A shared preset link may carry edits or swapped sides; keep VOD verdict when untouched.
+      const sharedNorm = JSON.stringify([normalizeBoard(shared.boardA), normalizeBoard(shared.boardB)]);
+      const matchesOriginal = !!linked && sharedNorm === JSON.stringify([normalizeBoard(linked.board_a), normalizeBoard(linked.board_b)]);
+      const matchesSwapped = !!linked && sharedNorm === JSON.stringify([normalizeBoard(linked.board_b), normalizeBoard(linked.board_a)]);
+      const untouched = !linked || matchesOriginal || matchesSwapped;
       dispatch({
         type: "load",
         boards: [shared.boardA, shared.boardB],
         stage: shared.stage,
         source: { kind: "shared", presetId: linked?.id, label: linked ? linked.title : "Shared fight" },
         pristine: untouched,
+        swapped: matchesSwapped,
       });
       setMode("board");
       return true;
@@ -297,7 +302,10 @@ function Studio({ data }: { data: GameData }) {
         autoplay.current = false;
         playback.setModel(nextModel, play);
         if (play) setMode("replay");
-        if (preset && fight.pristine) setOdds((current) => ({ ...current, [preset.id]: result.win_rate_a }));
+        if (preset && fight.pristine) {
+          const originalRateA = fight.swapped ? 1 - result.win_rate_a : result.win_rate_a;
+          setOdds((current) => ({ ...current, [preset.id]: originalRateA }));
+        }
       } catch (error) {
         if (!cancelled) setSim((current) => ({ status: "error", message: describeError(error), previous: currentResult(current) }));
       }
@@ -311,22 +319,46 @@ function Studio({ data }: { data: GameData }) {
 
   /* ---------------- counterfactual search */
 
-  const runOptimize = useCallback(async () => {
-    if (!engine || !bothFielded) return;
-    setRightTab("plays");
-    setHovered(null);
-    setPinned(null);
-    setAppliedId(null);
-    setOptimize({ status: "running" });
-    const key = fightKey;
-    try {
-      const result = await engine.optimize({ boardA: fight.boards[0], boardB: fight.boards[1], trials: TRIALS, seed, stage: fight.stage });
-      optimizedKey.current = key;
-      setOptimize({ status: "done", result, stale: false });
-    } catch (error) {
-      setOptimize({ status: "error", message: describeError(error) });
-    }
-  }, [engine, bothFielded, fightKey, fight.boards, fight.stage, seed]);
+  const runOptimize = useCallback(
+    async (boardsOverride?: [BoardPayload, BoardPayload]) => {
+      const boards = boardsOverride ?? fight.boards;
+      if (!engine || boards[0].units.length === 0 || boards[1].units.length === 0) return;
+      setRightTab("plays");
+      setHovered(null);
+      setPinned(null);
+      setAppliedId(null);
+      setOptimize({ status: "running" });
+      const key = JSON.stringify([boards, fight.stage]);
+      try {
+        const result = await engine.optimize({ boardA: boards[0], boardB: boards[1], trials: TRIALS, seed, stage: fight.stage });
+        optimizedKey.current = key;
+        setOptimize({ status: "done", result, stale: false });
+      } catch (error) {
+        setOptimize({ status: "error", message: describeError(error) });
+      }
+    },
+    [engine, fight.boards, fight.stage, seed],
+  );
+
+  const swapSides = useCallback(
+    (andOptimize = false) => {
+      const nextBoards: [BoardPayload, BoardPayload] = [fight.boards[1], fight.boards[0]];
+      setHovered(null);
+      setPinned(null);
+      setAppliedId(null);
+      setBefore(null);
+      if (!andOptimize) {
+        setOptimize({ status: "idle" });
+        optimizedKey.current = null;
+      }
+      dispatch({ type: "swapSides" });
+      say(`Swapped boards — now optimizing ${names[1]}`);
+      if (andOptimize) {
+        void runOptimize(nextBoards);
+      }
+    },
+    [fight.boards, names, runOptimize, say],
+  );
 
   useEffect(() => {
     setOptimize((current) => (current.status === "done" ? { ...current, stale: optimizedKey.current !== fightKey } : current));
@@ -639,6 +671,8 @@ function Studio({ data }: { data: GameData }) {
         say("Re-simulating with a fresh seed");
       } else if (key === "o") {
         void runOptimize();
+      } else if (key === "s") {
+        swapSides(false);
       } else if (key === "m") {
         dispatch({ type: "mirror", team: 0 });
       } else if (key === "b") {
@@ -669,7 +703,7 @@ function Studio({ data }: { data: GameData }) {
       window.removeEventListener("keydown", onKey);
       window.removeEventListener("click", onClick);
     };
-  }, [mode, playback, runOptimize, exportGif, changeMode, say]);
+  }, [mode, playback, runOptimize, swapSides, exportGif, changeMode, say]);
 
   const beginPaletteDrag = (championId: number, event: ReactPointerEvent) => {
     if (mode !== "board") setMode("board");
@@ -726,6 +760,17 @@ function Studio({ data }: { data: GameData }) {
           <button type="button" className="icon-btn" title="Re-simulate with a fresh seed (R)" aria-label="Re-simulate" disabled={!engine || !bothFielded} onClick={() => setSeed((s) => s + 1)}>
             <RefreshCw size={16} className={sim.status === "running" ? "spin" : ""} />
           </button>
+          <button
+            type="button"
+            className="btn btn-quiet masthead-swap"
+            title="Swap top and bottom boards to optimize the opponent's side (S)"
+            aria-label="Swap boards"
+            disabled={plateMode === "replay" || (fight.boards[0].units.length === 0 && fight.boards[1].units.length === 0)}
+            onClick={() => swapSides(false)}
+          >
+            <ArrowUpDown size={14} aria-hidden="true" />
+            <span>Swap sides</span>
+          </button>
           <button ref={helpButton} type="button" className="icon-btn" title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts" aria-expanded={helpOpen} onClick={() => setHelpOpen((open) => !open)}>
             <CircleHelp size={16} />
           </button>
@@ -758,7 +803,7 @@ function Studio({ data }: { data: GameData }) {
         />
 
         <section className={`stage mode-${mode}`} aria-label="Fight stage">
-          <WinStrip sim={sim} names={names} preset={preset} pristine={fight.pristine} ready={!!engine} before={before?.rate ?? null} />
+          <WinStrip sim={sim} names={names} preset={preset} pristine={fight.pristine} swapped={fight.swapped} ready={!!engine} before={before?.rate ?? null} />
 
           {sim.status === "error" && (
             <div className="stage-alert" role="alert">
@@ -788,7 +833,7 @@ function Studio({ data }: { data: GameData }) {
             />
           ) : (
             <>
-              <TeamBar data={data} team={1} name={names[1]} board={fight.boards[1]} dispatch={dispatch} disabled={plateMode === "replay"} />
+              <TeamBar data={data} team={1} name={names[1]} board={fight.boards[1]} dispatch={dispatch} onSwap={() => swapSides(false)} disabled={plateMode === "replay"} />
               <div className="plate-wrap">
                 <Plate
                   ref={plate}
@@ -848,11 +893,14 @@ function Studio({ data }: { data: GameData }) {
               <PlaysPanel
                 state={optimize}
                 canRun={!!engine && bothFielded}
+                names={names}
                 baseline={result?.win_rate_a ?? null}
                 activeId={preview?.id ?? null}
                 pinnedId={pinned?.id ?? null}
                 appliedId={appliedId}
                 onRun={() => void runOptimize()}
+                onSwap={() => swapSides(false)}
+                onSwapAndOptimize={() => swapSides(true)}
                 onHover={setHovered}
                 onPin={setPinned}
                 onApply={applySuggestion}
