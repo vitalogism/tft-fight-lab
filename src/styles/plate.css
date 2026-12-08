@@ -1,0 +1,634 @@
+/* ------------------------------------------------------------------ the plate */
+
+.plate {
+  position: relative;
+  /* Fit the plate's 715.5 : 677 drawing inside whatever room the stage leaves. */
+  width: min(100cqw, calc(100cqh * 1.0569));
+  aspect-ratio: 715.5 / 677;
+  border-radius: var(--r-3);
+  outline: none;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.plate:focus-visible {
+  outline: none;
+}
+.plate.is-keyboard:focus {
+  outline: 2px solid var(--brass);
+  outline-offset: 0;
+}
+.plate-svg,
+.plate-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.plate-svg {
+  overflow: visible;
+}
+.plate-canvas {
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 240ms var(--ease);
+}
+.plate.is-replay .plate-canvas {
+  opacity: 1;
+}
+.plate .units,
+.plate .markers {
+  transition: opacity 240ms var(--ease);
+}
+.plate.is-replay .units,
+.plate.is-replay .markers {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.plate-coord {
+  font: 500 11px var(--mono);
+  fill: var(--ink-3);
+  opacity: 0.85;
+}
+.plate-register {
+  fill: none;
+  stroke: var(--line-3);
+  stroke-width: 1;
+}
+
+.hex {
+  fill: var(--hex-a);
+  stroke: var(--hex-line);
+  stroke-width: 1;
+  cursor: pointer;
+  transition:
+    fill var(--fast) var(--ease),
+    stroke var(--fast) var(--ease),
+    opacity var(--base) var(--ease);
+}
+.hex.team-1 {
+  fill: var(--hex-b);
+}
+.plate.is-board .hex.team-0:hover {
+  fill: #13202f;
+  stroke: rgba(56, 189, 248, 0.5);
+}
+.plate.is-board .hex.team-1:hover {
+  fill: #201821;
+  stroke: rgba(251, 113, 133, 0.5);
+}
+.hex.team-0.selected,
+.hex.team-0.drop {
+  fill: #12283a;
+  stroke: var(--team-a);
+  stroke-width: 2;
+}
+.hex.team-1.selected,
+.hex.team-1.drop {
+  fill: #2d1a24;
+  stroke: var(--team-b);
+  stroke-width: 2;
+}
+.hex.drop {
+  stroke-dasharray: 6 4;
+}
+.hex.barred {
+  opacity: 0.4;
+}
+.plate.is-replay .hex {
+  cursor: default;
+}
+@keyframes hexPulse {
+  50% {
+    opacity: 0.45;
+  }
+}
+.plate.is-skeleton .hex {
+  animation: hexPulse 1.5s ease-in-out infinite;
+  cursor: default;
+}
+
+/* tokens */
+.token {
+  transition: transform 300ms var(--ease);
+}
+.drag-ghost .token,
+.token.ghost {
+  transition: none;
+}
+.token-body {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform var(--base) var(--ease);
+}
+.unit {
+  cursor: grab;
+  transition: opacity var(--base) var(--ease);
+}
+.unit:hover .token-body {
+  transform: translateY(-3px) scale(1.05);
+}
+.plate.is-dragging .unit {
+  cursor: grabbing;
+}
+.plate.is-dragging .unit:hover .token-body {
+  transform: none;
+}
+.unit.dragged {
+  opacity: 0.22;
+}
+.unit.leaving {
+  opacity: 0.32;
+}
+.token-shadow {
+  fill: rgba(0, 0, 0, 0.4);
+}
+.token-disc {
+  fill: var(--slate-2);
+}
+.token-cost-wash {
+  fill: var(--cost);
+  opacity: 0.28;
+}
+.token-mono {
+  font: 600 22px var(--sans);
+  fill: var(--ink);
+  letter-spacing: -0.02em;
+}
+.token-ring {
+  fill: none;
+  stroke-width: 2.8;
+}
+.team-0 .token-ring {
+  stroke: var(--team-a);
+}
+.team-1 .token-ring {
+  stroke: var(--team-b);
+}
+.token-keyline {
+  fill: none;
+  stroke: var(--brass);
+  stroke-width: 1.5;
+}
+.token-stars path {
+  fill: var(--ink-2);
+  stroke: var(--ground);
+  stroke-width: 2.4;
+  paint-order: stroke;
+  stroke-linejoin: round;
+}
+.star-3 .token-stars path {
+  fill: var(--brass);
+}
+.token-item rect {
+  fill: var(--sunk);
+  stroke: var(--line-3);
+  stroke-width: 1;
+}
+.token-item text {
+  font: 600 9px var(--sans);
+  fill: var(--ink-2);
+}
+.token-doubt {
+  fill: none;
+  stroke-width: 1.6;
+  stroke-dasharray: 3 4;
+}
+.token-doubt.likely {
+  stroke: var(--brass);
+}
+.token-doubt.unsure {
+  stroke: var(--alert);
+}
+.token-confidence rect {
+  fill: var(--ground);
+  stroke: currentColor;
+  stroke-width: 1;
+}
+.token-confidence text {
+  font: 600 10px var(--mono);
+  fill: currentColor;
+}
+.token-confidence.sure {
+  color: var(--gain);
+}
+.token-confidence.likely {
+  color: var(--brass);
+}
+.token-confidence.unsure {
+  color: var(--alert);
+}
+
+/* markers */
+.summon-mark polygon {
+  fill: none;
+  stroke: var(--ink-3);
+  stroke-width: 1.2;
+  stroke-dasharray: 4 4;
+}
+.summon-mark text {
+  font: 500 10px var(--sans);
+  fill: var(--ink-2);
+  pointer-events: none;
+}
+.spot-mark polygon {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.3;
+  stroke-dasharray: 2 5;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
+/* counterfactual preview: brass before -> after arrows */
+.preview-layer {
+  pointer-events: none;
+}
+.arrow-head {
+  fill: var(--brass);
+}
+@keyframes arrowDraw {
+  from {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+.preview-arrow,
+.preview-arrow-halo {
+  fill: none;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+  animation: arrowDraw 460ms var(--ease) var(--delay, 0ms) forwards;
+}
+.preview-arrow {
+  stroke: var(--brass);
+  stroke-width: 3.4;
+  filter: drop-shadow(0 0 5px rgba(245, 185, 66, 0.55));
+}
+.preview-arrow-halo {
+  stroke: var(--ground);
+  stroke-width: 8;
+}
+.preview-arrow.item {
+  stroke-width: 2.4;
+}
+@keyframes landIn {
+  from {
+    opacity: 0;
+    transform: scale(1.25);
+  }
+}
+.preview-landing {
+  fill: none;
+  stroke: var(--brass);
+  stroke-width: 1.6;
+  stroke-dasharray: 4 4;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: landIn 320ms var(--ease) var(--delay, 0ms) backwards;
+}
+@keyframes landPulse {
+  50% {
+    transform: scale(1.12);
+    opacity: 0.55;
+  }
+}
+.preview-landing.pulse {
+  animation:
+    landIn 320ms var(--ease) backwards,
+    landPulse 1.4s ease-in-out 320ms infinite;
+}
+.token.ghost {
+  opacity: 0.62;
+  animation: landIn 320ms var(--ease) var(--delay, 0ms) backwards;
+}
+.preview-item rect,
+.preview-tag rect {
+  fill: var(--ground);
+  stroke: var(--brass);
+  stroke-width: 1.4;
+}
+.preview-item text,
+.preview-tag text {
+  font: 600 11px var(--mono);
+  fill: var(--brass);
+}
+.preview-item,
+.preview-tag {
+  animation: landIn 320ms var(--ease) var(--delay, 0ms) backwards;
+}
+
+/* drag ghost */
+.drag-ghost {
+  pointer-events: none;
+  filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.55));
+}
+.drag-ghost .token-body {
+  transform: scale(1.12);
+}
+.drag-ghost.removing {
+  opacity: 0.55;
+}
+.drag-hint rect {
+  fill: var(--ground);
+  stroke: var(--alert);
+  stroke-width: 1;
+}
+.drag-hint text {
+  font: 500 11px var(--sans);
+  fill: var(--alert);
+}
+
+/* ------------------------------------------------------------------ capture stage */
+
+.capture {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.capture-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 4px;
+}
+.capture-tools .btn-quiet {
+  padding: 0 7px;
+}
+.capture-tools .btn-brass {
+  margin-left: 4px;
+}
+.capture-gap {
+  flex: 1;
+}
+.capture-tools .field-select {
+  flex: none;
+  width: auto;
+}
+.sense {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: var(--t-12);
+  color: var(--ink-3);
+}
+.sense input {
+  width: 58px;
+  accent-color: var(--ink);
+}
+.capture-stage {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  container-type: size;
+}
+.capture-fit {
+  width: min(100cqw, calc(100cqh * var(--ratio)));
+  aspect-ratio: var(--ratio);
+}
+.capture-frame {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--r-2);
+  background: var(--sunk);
+  box-shadow: 0 0 0 1px var(--line-2);
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.capture-frame img,
+.capture-frame video {
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+}
+.capture-overlay {
+  position: absolute;
+  inset: 0;
+}
+.grid-body {
+  fill: transparent;
+  cursor: move;
+}
+.grid-hex {
+  fill: transparent;
+  stroke-width: 1;
+  cursor: move;
+  transition: fill var(--fast) var(--ease);
+}
+.grid-hex.team-0 {
+  stroke: rgba(56, 189, 248, 0.6);
+}
+.grid-hex.team-1 {
+  stroke: rgba(251, 113, 133, 0.6);
+}
+.grid-hex.team-0:hover {
+  fill: rgba(56, 189, 248, 0.16);
+}
+.grid-hex.team-1:hover {
+  fill: rgba(251, 113, 133, 0.16);
+}
+.grid-hex.selected {
+  stroke-width: 2.4;
+  stroke: var(--ink);
+}
+.grid-edge {
+  fill: none;
+  stroke: rgba(232, 236, 243, 0.75);
+  stroke-width: 1;
+  stroke-dasharray: 7 5;
+  pointer-events: none;
+}
+.grid-corner {
+  cursor: grab;
+  outline: none;
+}
+.capture-frame.is-grabbing,
+.capture-frame.is-grabbing .grid-corner,
+.capture-frame.is-grabbing .grid-hex {
+  cursor: grabbing;
+}
+.corner-hit {
+  fill: transparent;
+}
+.corner-ring {
+  fill: rgba(9, 12, 18, 0.7);
+  stroke: var(--ink);
+  stroke-width: 1.8;
+  transition:
+    stroke var(--fast) var(--ease),
+    r var(--fast) var(--ease);
+}
+.corner-cross {
+  stroke: var(--ink);
+  stroke-width: 1.2;
+  fill: none;
+}
+.grid-corner:hover .corner-ring,
+.grid-corner:focus-visible .corner-ring {
+  stroke: var(--brass);
+  stroke-width: 2.6;
+}
+.capture-units {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.capture-unit {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+  border-radius: 999px;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.6));
+  transition: transform var(--fast) var(--ease);
+}
+.capture-unit:hover,
+.capture-unit.selected {
+  transform: translate(-50%, -50%) scale(1.14);
+  z-index: 2;
+}
+.capture-unit .portrait {
+  border-radius: 50%;
+}
+.capture-unit.team-0 .portrait {
+  box-shadow: 0 0 0 2px var(--team-a);
+}
+.capture-unit.team-1 .portrait {
+  box-shadow: 0 0 0 2px var(--team-b);
+}
+.capture-unit-name {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 5px);
+  transform: translateX(-50%);
+  padding: 2px 7px;
+  border-radius: var(--r-1);
+  background: var(--ground);
+  box-shadow: 0 0 0 1px var(--line-2);
+  font-size: var(--t-11);
+  font-weight: 500;
+  color: var(--ink);
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--fast) var(--ease);
+}
+.capture-unit:hover .capture-unit-name,
+.capture-unit.selected .capture-unit-name,
+.capture-unit:focus-visible .capture-unit-name {
+  opacity: 1;
+}
+.capture-unit-conf {
+  position: absolute;
+  right: -9px;
+  bottom: -7px;
+  min-width: 20px;
+  padding: 1px 3px;
+  border-radius: 999px;
+  background: var(--ground);
+  font-size: 9px;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+  box-shadow: 0 0 0 1px currentColor;
+}
+.capture-unit.sure .capture-unit-conf {
+  color: var(--gain);
+}
+.capture-unit.likely .capture-unit-conf {
+  color: var(--brass);
+}
+.capture-unit.unsure .capture-unit-conf {
+  color: var(--alert);
+}
+.capture-busy {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  display: grid;
+  gap: 6px;
+  min-width: 190px;
+  padding: 9px 13px;
+  border-radius: var(--r-2);
+  background: rgba(9, 12, 18, 0.94);
+  box-shadow: 0 0 0 1px var(--line-2);
+  font-size: var(--t-12);
+  text-align: center;
+}
+.capture-busy-bar {
+  position: relative;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--slate-3);
+  overflow: hidden;
+}
+.capture-busy-bar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--ink);
+  transform-origin: left;
+  transform: scaleX(var(--progress, 0));
+}
+.capture-busy-bar[data-indeterminate="true"]::after {
+  width: 34%;
+  transform: translateX(-100%);
+  animation: progressSlide 1s var(--ease) infinite;
+}
+.capture-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 14px;
+  min-height: 30px;
+  font-size: var(--t-12);
+  color: var(--ink-3);
+}
+.capture-summary {
+  color: var(--ink-2);
+  text-align: right;
+  text-wrap: pretty;
+}
+.video-controls {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: 1;
+  min-width: 260px;
+}
+.video-controls .capture-hint {
+  margin-left: 10px;
+  white-space: nowrap;
+}
+
+@media (max-width: 899px) {
+  .capture-stage {
+    container-type: inline-size;
+    flex: none;
+  }
+  .capture-fit {
+    width: 100%;
+  }
+  .plate {
+    width: 100%;
+  }
+}

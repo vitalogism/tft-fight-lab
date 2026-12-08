@@ -1,0 +1,90 @@
+/* Fight Lab tokens.
+ * World: a tactician's drafting table after hours. Obsidian ground, slate instruments,
+ * hairline rules. Colour is semantic and never decorative:
+ *   cyan   = your board (Team A)        coral   = the opponent (Team B)
+ *   brass  = a winning counterfactual, its arrows, and 3-star units
+ *   emerald = win-rate gained */
+
+:root {
+  color-scheme: dark;
+
+  --sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --serif: "Newsreader Variable", ui-serif, Georgia, serif;
+  --mono: "JetBrains Mono Variable", ui-monospace, "SF Mono", Menlo, monospace;
+
+  /* surfaces */
+  --ground: #090c12;
+  --sunk: #06080d;
+  --slate-1: #10151f;
+  --slate-2: #151c29;
+  --slate-3: #1d2535;
+  --line: rgba(255, 255, 255, 0.08);
+  --line-2: rgba(255, 255, 255, 0.14);
+  --line-3: rgba(255, 255, 255, 0.24);
+
+  /* ink */
+  --ink: #e8ecf3;
+  --ink-2: #aab3c2;
+  --ink-3: #7d8798;
+
+  /* semantic */
+  --team-a: #38bdf8;
+  --team-b: #fb7185;
+  --brass: #f5b942;
+  --brass-ink: #1a1304;
+  --gain: #34d399;
+  --alert: #ff9b6b;
+
+  --team-a-wash: rgba(56, 189, 248, 0.12);
+  --team-b-wash: rgba(251, 113, 133, 0.12);
+  --brass-wash: rgba(245, 185, 66, 0.1);
+  --gain-wash: rgba(52, 211, 153, 0.1);
+  --alert-wash: rgba(255, 155, 107, 0.1);
+
+  /* board */
+  --hex-a: #0f1722;
+  --hex-b: #17131a;
+  --hex-line: rgba(255, 255, 255, 0.09);
+
+  /* cost tiers (the game's own coding; flat inks, no glow) */
+  --cost-1: #8792a4;
+  --cost-2: #4fae7b;
+  --cost-3: #4f8fe0;
+  --cost-4: #b06acb;
+  --cost-5: #e0a53a;
+  --cost-7: #f0d9e6;
+
+  /* augment tiers */
+  --tier-1: #c2cad6;
+  --tier-2: #d9b25c;
+  --tier-3: #e9c6dc;
+
+  /* type scale (fixed: this is a tool, not a page) */
+  --t-10: 0.625rem;
+  --t-11: 0.6875rem;
+  --t-12: 0.75rem;
+  --t-13: 0.8125rem;
+  --t-15: 0.9375rem;
+  --t-19: 1.1875rem;
+  --t-30: 1.875rem;
+
+  --r-1: 4px;
+  --r-2: 6px;
+  --r-3: 10px;
+
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --fast: 140ms;
+  --base: 200ms;
+
+  --masthead: 46px;
+  --rail-left: 268px;
+  --rail-right: 340px;
+}
+
+@media (max-width: 1179px) {
+  :root {
+    --rail-left: 236px;
+    --rail-right: 304px;
+    --t-30: 1.5rem;
+  }
+}
