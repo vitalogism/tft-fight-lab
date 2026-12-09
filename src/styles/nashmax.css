@@ -1,10 +1,10 @@
 /* NashMax build of the solver (vite build --mode nashmax): the site's arcade-night look over the
- * Fight Lab's layout. Colour keeps the Fight Lab's meanings, in the site's palette:
+ * Fight Lab's layout, with the champion and item portraits kept. Colour keeps the Fight Lab's meanings, in the site's palette:
  *   cyan        = your board           pink  = the opponent       (arcade player one and two)
  *   coin yellow = the winning play: its button, arrows and 3-star units ("lit")
  *   mint        = win rate gained      orange = check this (doubtful reads, errors)
  * Type: Doto dot-matrix for the big readouts, Geist for UI, Geist Mono for small uppercase labels.
- * No game art: units are lit clusters of cost-coloured dots with a monogram. */
+ * A unit whose portrait is missing becomes a lit cluster of cost-coloured dots with a monogram. */
 
 @font-face { font-family: "Doto"; src: url(./fonts/doto.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
 @font-face { font-family: "Geist Mono"; src: url(./fonts/geist-mono.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
@@ -615,6 +615,20 @@ html {
 .item-mono {
   font-family: var(--mono);
   color: var(--ink);
+}
+
+/* Riot's fan-content notice: at the end of the fight list and in the shortcuts panel */
+.nm-legal {
+  margin-top: 12px;
+  padding: 12px 12px 4px;
+  border-top: 1px solid var(--line);
+  font-size: var(--t-10);
+  line-height: 1.55;
+  color: var(--ink-3);
+}
+.help .nm-legal {
+  margin-top: 14px;
+  padding: 12px 0 0;
 }
 
 /* ------------------------------------------------------------------ narrow widths */

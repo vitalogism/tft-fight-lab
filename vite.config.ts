@@ -70,8 +70,8 @@ function devRuntimeData(): Plugin {
 
 /**
  * `--mode nashmax`: the positioning solver for the NashMax site's Solvers tab. It builds into
- * the site's checkout (`../nashmax-site/docs/solvers`, or NASHMAX_OUT), takes the site's head
- * tags, and ships no game art, so the champion, item and augment icons are left out.
+ * the site's checkout (`../nashmax-site/docs/solvers`, or NASHMAX_OUT) and takes the site's head
+ * tags. The augment icons are left out: nothing in the solver draws them.
  */
 function nashmaxSite(outDir: string): Plugin {
   return {
@@ -86,7 +86,7 @@ function nashmaxSite(outDir: string): Plugin {
         .replace(/<title>[^<]*<\/title>/, "<title>Positioning solver · NashMax</title>");
     },
     closeBundle() {
-      rmSync(join(outDir, "icons"), { recursive: true, force: true });
+      rmSync(join(outDir, "icons", "augments"), { recursive: true, force: true });
     },
   };
 }

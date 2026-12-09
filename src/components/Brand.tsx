@@ -76,6 +76,16 @@ export function SiteMenu() {
   );
 }
 
+/** Riot's fan-content notice, as in the site's footer. */
+export function RiotNotice() {
+  return (
+    <p className="rail-fine nm-legal">
+      NashMax isn’t endorsed by Riot Games and doesn’t reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot
+      Games properties. Riot Games, Teamfight Tactics and all associated properties are trademarks or registered trademarks of Riot Games, Inc.
+    </p>
+  );
+}
+
 /**
  * A number for the Doto dot-matrix face, whose full stop is a cross: each "." becomes a drawn
  * round dot (`.pt`), with the real character kept for screen readers and copying.

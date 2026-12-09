@@ -10,7 +10,7 @@ Interactive Teamfight Tactics **Set 19 (Patch 19.1c)** combat simulator and coun
 - **Share & Export:** Share exact matchups via compact URL hash or export animated GIF replays directly from the browser.
 
 ## NashMax Build
-`npm run build:nashmax` builds the same solver for the NashMax site's Solvers tab: the NashMax header, palette and type, and no game art (units are lit dot clusters with a monogram). It writes into `../nashmax-site/docs/solvers` (override with `NASHMAX_OUT`) and leaves the icons out. `npm run dev:nashmax` previews it. The standalone build is unchanged.
+`npm run build:nashmax` builds the same solver for the NashMax site's Solvers tab: the NashMax header, palette and type, with Riot's fan-content notice. It writes into `../nashmax-site/docs/solvers` (override with `NASHMAX_OUT`) and leaves out the augment icons, which nothing draws. `npm run dev:nashmax` previews it. The standalone build is unchanged.
 
 ## Local Development
 ```bash

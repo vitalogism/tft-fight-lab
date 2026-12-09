@@ -1,9 +1,11 @@
 import { ClipboardPaste, ExternalLink, Film, ImageUp, Trash2 } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
+import { NASHMAX } from "../brand";
 import type { SampleFight } from "../data/sampleFights";
 import type { GameData } from "../data/schema";
 import type { BoardPayload, ProPreset } from "../engine/types";
 import type { FightSource } from "../state/store";
+import { RiotNotice } from "./Brand";
 import { Kbd, Segmented } from "./primitives";
 import { TraitList } from "./StagePanels";
 
@@ -225,6 +227,7 @@ export function SourceRail({
                 </ul>
               </>
             )}
+            {NASHMAX && <RiotNotice />}
           </div>
         </div>
       ) : (

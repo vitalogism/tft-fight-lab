@@ -1,7 +1,7 @@
 import { ArrowUpDown, CircleHelp, Link2, Redo2, RefreshCw, Undo2 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { NASHMAX } from "./brand";
-import { SiteBrand, SiteMenu } from "./components/Brand";
+import { RiotNotice, SiteBrand, SiteMenu } from "./components/Brand";
 import { CaptureStage, type CaptureHandle } from "./components/CaptureStage";
 import { Plate, type PlateHandle } from "./components/Plate";
 import { PlaysPanel, type OptimizeState } from "./components/PlaysPanel";
@@ -937,6 +937,7 @@ function Studio({ data }: { data: GameData }) {
           <div className="help">
             <h2 className="serif-title">Shortcuts</h2>
             <ShortcutList />
+            {NASHMAX && <RiotNotice />}
           </div>
         </Popover>
       )}
