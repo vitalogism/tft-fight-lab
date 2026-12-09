@@ -196,6 +196,9 @@ export interface ProPreset {
   notes: string;
   board_a: BoardPayload;
   board_b: BoardPayload;
+  /** Set on harvested fights: when the harvest read it, and when it was played (UTC ISO). */
+  harvested_at?: string;
+  played_at?: string | null;
 }
 
 export interface TemplateEntry {

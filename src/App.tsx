@@ -11,6 +11,7 @@ import { DamagePanel, ShortcutList, TeamBar, TraitList, Transport, WinStrip, cur
 import { UnitPanel } from "./components/UnitPanel";
 import { INGAME_QUAD, autoFitQuad, pickDetections, readBoard, type DetectScope, type Detection, type DetectionResult, type Quad } from "./cv/boardDetector";
 import { buildSampleFights, type SampleFight } from "./data/sampleFights";
+import { useFightFeed } from "./data/fightFeed";
 import { PATCH_LABEL, loadGameData, type GameData } from "./data/schema";
 import { createEngine, type Engine } from "./engine/engineClient";
 import { describeError } from "./engine/engineCore";
@@ -127,7 +128,10 @@ function Wordmark() {
 
 /* ------------------------------------------------------------------ studio */
 
-function Studio({ data }: { data: GameData }) {
+function Studio({ data: baseData }: { data: GameData }) {
+  // Pro fights can stream in from the NashMax fight feed; everything below sees one live list.
+  const feed = useFightFeed(baseData.presets);
+  const data = useMemo(() => ({ ...baseData, presets: feed.presets }), [baseData, feed.presets]);
   const [fight, dispatch] = useReducer(fightReducer, undefined, initialState);
   const [engine, setEngine] = useState<Engine | null>(null);
   const [engineError, setEngineError] = useState<string | null>(null);
@@ -425,6 +429,13 @@ function Studio({ data }: { data: GameData }) {
     };
     // Only when the engine becomes available.
   }, [engine]);
+
+  useEffect(() => {
+    if (!feed.latest) return;
+    say(`New fight · ${feed.latest.title}`);
+    if (engine?.status.thread === "worker") startScan();
+    // A new fight from the feed: announce it and give it odds like the rest.
+  }, [feed.latest]);
 
   /* ---------------- capture: paste, drop, open */
 

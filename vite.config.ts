@@ -83,7 +83,9 @@ function nashmaxSite(outDir: string): Plugin {
         .replace(/<meta property="og:title"[^>]*>/, '<meta property="og:title" content="Positioning solver · NashMax" />')
         .replace(/<meta property="og:description"[^>]*>/, '<meta property="og:description" content="Find the positioning that wins the fight." />')
         .replace(/<link\s+rel="icon"[\s\S]*?\/>/, '<link rel="icon" type="image/svg+xml" href="../favicon.svg" />\n    <link rel="apple-touch-icon" href="../apple-touch-icon.png" />')
-        .replace(/<title>[^<]*<\/title>/, "<title>Positioning solver · NashMax</title>");
+        .replace(/<title>[^<]*<\/title>/, "<title>Positioning solver · NashMax</title>")
+        // The site's public settings (feedBase for live fights) load before the app.
+        .replace(/(\s*)<script type="module"/, '$1<script src="../assets/config.js"></script>$1<script type="module"');
     },
     closeBundle() {
       rmSync(join(outDir, "icons", "augments"), { recursive: true, force: true });
