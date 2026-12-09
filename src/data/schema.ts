@@ -1,3 +1,4 @@
+import { NASHMAX } from "../brand";
 import type { ProPreset, TemplateBank } from "../engine/types";
 
 export interface ChampionStats {
@@ -93,7 +94,7 @@ export interface GameData {
   itemIcon: (id: number) => string | null;
 }
 
-export const PATCH_LABEL = "19.1b";
+export const PATCH_LABEL = "19.1c";
 
 const BASE = import.meta.env.BASE_URL;
 
@@ -237,12 +238,15 @@ export async function loadGameData(): Promise<GameData> {
     bank,
     bankError: rawBank.error,
     champIcon: (id) => {
+      // NashMax shows no game art: tokens and lists fall back to monograms.
+      if (NASHMAX) return null;
       const known = champIcons.get(id);
       if (known) return known;
       const champ = champions.get(id);
       return champ ? assetUrl(`icons/champs/${pad(id, 2)}_${champ.api_name}.webp`) : null;
     },
     itemIcon: (id) => {
+      if (NASHMAX) return null;
       const known = itemIcons.get(id);
       if (known) return known;
       const item = items.get(id);

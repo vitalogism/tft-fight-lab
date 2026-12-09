@@ -72,11 +72,11 @@
 }
 .plate.is-board .hex.team-0:hover {
   fill: #13202f;
-  stroke: rgba(56, 189, 248, 0.5);
+  stroke: color-mix(in srgb, var(--team-a) 50%, transparent);
 }
 .plate.is-board .hex.team-1:hover {
   fill: #201821;
-  stroke: rgba(251, 113, 133, 0.5);
+  stroke: color-mix(in srgb, var(--team-b) 50%, transparent);
 }
 .hex.team-0.selected,
 .hex.team-0.drop {
@@ -273,7 +273,7 @@
 .preview-arrow {
   stroke: var(--brass);
   stroke-width: 3.4;
-  filter: drop-shadow(0 0 5px rgba(245, 185, 66, 0.55));
+  filter: drop-shadow(0 0 5px color-mix(in srgb, var(--brass) 55%, transparent));
 }
 .preview-arrow-halo {
   stroke: var(--ground);
@@ -432,16 +432,16 @@
   transition: fill var(--fast) var(--ease);
 }
 .grid-hex.team-0 {
-  stroke: rgba(56, 189, 248, 0.6);
+  stroke: color-mix(in srgb, var(--team-a) 60%, transparent);
 }
 .grid-hex.team-1 {
-  stroke: rgba(251, 113, 133, 0.6);
+  stroke: color-mix(in srgb, var(--team-b) 60%, transparent);
 }
 .grid-hex.team-0:hover {
-  fill: rgba(56, 189, 248, 0.16);
+  fill: color-mix(in srgb, var(--team-a) 16%, transparent);
 }
 .grid-hex.team-1:hover {
-  fill: rgba(251, 113, 133, 0.16);
+  fill: color-mix(in srgb, var(--team-b) 16%, transparent);
 }
 .grid-hex.selected {
   stroke-width: 2.4;
@@ -449,7 +449,7 @@
 }
 .grid-edge {
   fill: none;
-  stroke: rgba(232, 236, 243, 0.75);
+  stroke: color-mix(in srgb, var(--ink) 75%, transparent);
   stroke-width: 1;
   stroke-dasharray: 7 5;
   pointer-events: none;
@@ -467,7 +467,7 @@
   fill: transparent;
 }
 .corner-ring {
-  fill: rgba(9, 12, 18, 0.7);
+  fill: color-mix(in srgb, var(--ground) 70%, transparent);
   stroke: var(--ink);
   stroke-width: 1.8;
   transition:
@@ -568,7 +568,7 @@
   min-width: 190px;
   padding: 9px 13px;
   border-radius: var(--r-2);
-  background: rgba(9, 12, 18, 0.94);
+  background: color-mix(in srgb, var(--ground) 94%, transparent);
   box-shadow: 0 0 0 1px var(--line-2);
   font-size: var(--t-12);
   text-align: center;

@@ -1,0 +1,679 @@
+/* NashMax build of the solver (vite build --mode nashmax): the site's arcade-night look over the
+ * Fight Lab's layout. Colour keeps the Fight Lab's meanings, in the site's palette:
+ *   cyan        = your board           pink  = the opponent       (arcade player one and two)
+ *   coin yellow = the winning play: its button, arrows and 3-star units ("lit")
+ *   mint        = win rate gained      orange = check this (doubtful reads, errors)
+ * Type: Doto dot-matrix for the big readouts, Geist for UI, Geist Mono for small uppercase labels.
+ * No game art: units are lit clusters of cost-coloured dots with a monogram. */
+
+@font-face { font-family: "Doto"; src: url(./fonts/doto.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Geist Mono"; src: url(./fonts/geist-mono.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
+
+:root {
+  --sans: "Geist Variable", "Geist", ui-sans-serif, system-ui, sans-serif;
+  --serif: var(--sans);
+  --mono: "Geist Mono", ui-monospace, monospace;
+  --dot: "Doto", "Geist Mono", ui-monospace, monospace;
+
+  --ground: #140c2e;
+  --sunk: #0f0926;
+  --slate-1: #1b1240;
+  --slate-2: #24194f;
+  --slate-3: #2e2262;
+  --line: rgb(200 185 255 / 0.11);
+  --line-2: rgb(200 185 255 / 0.2);
+  --line-3: rgb(200 185 255 / 0.32);
+
+  --ink: #fff4f9;
+  --ink-2: #dcd3ff;
+  --ink-3: #a99fdc;
+
+  --team-a: #4fe3f0;
+  --team-b: #ff3d8b;
+  --brass: #ffd23f;
+  --brass-ink: #2a1b00;
+  --gain: #7ff0c0;
+  --alert: #ff7a2f;
+
+  --team-a-wash: rgb(79 227 240 / 0.12);
+  --team-b-wash: rgb(255 61 139 / 0.12);
+  --brass-wash: rgb(255 210 63 / 0.1);
+  --gain-wash: rgb(127 240 192 / 0.1);
+  --alert-wash: rgb(255 122 47 / 0.12);
+
+  --hex-a: #1a1747;
+  --hex-b: #22133f;
+  --hex-line: rgb(200 185 255 / 0.13);
+
+  --cost-1: #a9a2cc;
+  --cost-2: #5fe0a0;
+  --cost-3: #5fb4ff;
+  --cost-4: #cf8cff;
+  --cost-5: #ffc94d;
+  --cost-7: #ffd6ec;
+
+  --tier-1: #cfc8ef;
+  --tier-2: #ffd23f;
+  --tier-3: #ff9ccc;
+
+  --r-1: 6px;
+  --r-2: 10px;
+  --r-3: 16px;
+  --masthead: 60px;
+
+  --nashmax-lit: var(--brass);
+}
+
+body {
+  font-feature-settings: normal;
+  caret-color: var(--team-b);
+}
+html {
+  scrollbar-color: #3b2d78 transparent;
+}
+::-webkit-scrollbar-thumb,
+::-webkit-scrollbar-thumb:hover {
+  background: #3b2d78;
+  background-clip: padding-box;
+}
+::selection {
+  background: var(--team-b);
+  color: #22000f;
+}
+:focus-visible {
+  outline-color: var(--team-b);
+}
+
+/* dot-matrix readouts; Doto's full stop is a cross, so <DotNum> draws a round one */
+.pt {
+  display: inline-block;
+  position: relative;
+  width: 0.26em;
+  height: 1em;
+  vertical-align: baseline;
+}
+.pt::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 0.02em;
+  width: 0.115em;
+  height: 0.115em;
+  margin-left: -0.0575em;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* ------------------------------------------------------------------ masthead: the site bar */
+
+.masthead {
+  gap: 22px;
+  padding: 0 18px 0 22px;
+  background: var(--ground);
+  border-bottom-color: var(--line);
+}
+.nm-brand {
+  display: flex;
+  align-items: center;
+  gap: 30px;
+  min-width: 0;
+}
+.nm-logo {
+  display: flex;
+  align-items: center;
+  color: var(--ink);
+  border-radius: 4px;
+}
+.nm-logo svg {
+  height: 16px;
+  width: auto;
+  aspect-ratio: 410 / 70;
+}
+.nm-logo .lit {
+  fill: var(--nashmax-lit);
+}
+.nm-nav {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  font-size: 14.5px;
+  font-weight: 500;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.nm-nav a {
+  position: relative;
+  text-decoration: none;
+  transition: color var(--fast) var(--ease);
+}
+.nm-nav a:hover,
+.nm-nav a[aria-current="page"] {
+  color: var(--ink);
+}
+/* the current tab: one lit dot under it, the logo's dot language */
+.nm-nav a[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -9px;
+  width: 5px;
+  height: 5px;
+  margin-left: -2.5px;
+  border-radius: 50%;
+  background: var(--team-b);
+  box-shadow: 0 0 8px var(--team-b);
+}
+.nm-menu {
+  display: none;
+  position: relative;
+  margin-left: 6px;
+}
+.nm-menu summary {
+  list-style: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--slate-2);
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--ink);
+  cursor: pointer;
+}
+.nm-menu summary::-webkit-details-marker {
+  display: none;
+}
+.nm-menu-sheet {
+  position: absolute;
+  right: 0;
+  top: 46px;
+  z-index: 70;
+  display: grid;
+  width: 210px;
+  padding: 8px;
+  border-radius: 20px;
+  background: var(--slate-2);
+  box-shadow:
+    inset 0 0 0 1px var(--line),
+    0 24px 60px rgb(0 0 0 / 0.6);
+}
+.nm-menu-sheet a {
+  padding: 11px 14px;
+  border-radius: 13px;
+  font-size: var(--t-15);
+  font-weight: 500;
+  text-decoration: none;
+}
+.nm-menu-sheet a:hover {
+  background: var(--slate-3);
+}
+.nm-menu-sheet a[aria-current="page"] {
+  color: var(--team-b);
+}
+
+.masthead-title {
+  font: 600 var(--t-15) / 1.2 var(--sans);
+  letter-spacing: -0.01em;
+}
+.edited-mark {
+  font: 500 var(--t-10) / 1 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.stage-pick {
+  font: 500 var(--t-11) / 1 var(--mono);
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+/* the boards' own Swap button sits right above the plate */
+.masthead-swap {
+  display: none;
+}
+.engine-chip {
+  height: 30px;
+  padding: 0 12px;
+  background: var(--slate-1);
+  font: 500 var(--t-11) / 1 var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.engine-chip.is-wasm .engine-dot {
+  box-shadow: 0 0 8px var(--gain);
+}
+
+/* ------------------------------------------------------------------ controls: pills, like the site */
+
+.btn {
+  height: 30px;
+  padding: 0 13px;
+  border-radius: 999px;
+}
+.btn-brass {
+  background: var(--brass);
+  color: var(--brass-ink);
+  box-shadow: 0 0 22px rgb(255 210 63 / 0.32);
+}
+.btn-brass:hover:not(:disabled) {
+  background: #ffdd66;
+  box-shadow: 0 0 30px rgb(255 210 63 / 0.5);
+}
+.btn-line {
+  border-color: transparent;
+  background: var(--ink);
+  color: var(--ground);
+  font-weight: 600;
+}
+.btn-line:hover:not(:disabled) {
+  background: #fff;
+  border-color: transparent;
+}
+.btn-quiet:hover:not(:disabled),
+.icon-btn:hover:not(:disabled),
+.chip-btn:hover,
+.menu-item:hover {
+  background: rgb(200 185 255 / 0.1);
+}
+.icon-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+}
+.kbd {
+  border-radius: 5px;
+  background: rgb(200 185 255 / 0.06);
+}
+.segmented {
+  padding: 3px;
+  gap: 2px;
+  border-radius: 999px;
+  background: var(--sunk);
+}
+.segment {
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 999px;
+}
+.segment[aria-checked="true"] {
+  background: var(--slate-3);
+  box-shadow: inset 0 0 0 1px var(--line-2);
+}
+.rail-tabs .segment {
+  height: 26px;
+}
+.field {
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 999px;
+}
+.field:focus-within {
+  border-color: var(--team-b);
+}
+.chip[aria-checked="true"] {
+  color: var(--ground);
+}
+.notice {
+  border-radius: 18px;
+  padding: 12px 14px;
+}
+.notice-brass {
+  color: #f4e6b5;
+}
+.notice-gain {
+  color: #c9f6e2;
+}
+.notice-alert {
+  color: #ffd3bb;
+}
+.popover {
+  border-radius: 18px;
+  box-shadow:
+    inset 0 0 0 1px var(--line),
+    0 24px 60px rgb(0 0 0 / 0.6);
+}
+.toast {
+  border-radius: 999px;
+  padding: 9px 16px;
+}
+.drop-veil {
+  background: rgb(20 12 46 / 0.92);
+  backdrop-filter: none;
+}
+.drop-veil::before {
+  border-radius: 28px;
+}
+.drop-veil p {
+  font: 600 1.5rem/1.2 var(--sans);
+  letter-spacing: -0.01em;
+}
+
+/* headings: Geist, not a serif */
+.serif-title {
+  font: 650 var(--t-19) / 1.2 var(--sans);
+  letter-spacing: -0.015em;
+}
+
+/* small uppercase labels, as on the site (.lbl) */
+.rail-label,
+.play-group-title,
+.win-stats,
+.teambar-count,
+.teambar-level,
+.rail-count,
+.scan-note {
+  font-family: var(--mono);
+  font-size: var(--t-11);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.rail-label {
+  color: var(--ink-3);
+}
+
+/* ------------------------------------------------------------------ rails */
+
+.rail {
+  background: var(--slate-1);
+}
+.fight {
+  border-radius: 14px;
+}
+.fight.selected {
+  background: var(--slate-2);
+}
+
+/* ------------------------------------------------------------------ the stage: a dot-matrix field */
+
+.stage {
+  background-color: var(--ground);
+  background-image: radial-gradient(rgb(200 185 255 / 0.075) 1.1px, transparent 1.4px);
+  background-size: 18px 18px;
+  background-position: 9px 9px;
+}
+
+/* win strip: the readout, in Doto */
+.winstrip {
+  column-gap: 22px;
+  padding-bottom: 8px;
+}
+.win-side {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+.win-side.team-1 {
+  flex-direction: column-reverse;
+  align-items: flex-end;
+}
+.win-pct {
+  font: 700 2.75rem/0.9 var(--dot);
+  font-variation-settings: "ROND" 100;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+.team-0 .win-pct {
+  text-shadow: 0 0 22px rgb(79 227 240 / 0.45);
+}
+.team-1 .win-pct {
+  text-shadow: 0 0 22px rgb(255 61 139 / 0.45);
+}
+.winstrip.is-empty .win-pct {
+  text-shadow: none;
+  color: #3b2d78;
+}
+.win-name {
+  max-width: 22ch;
+  font: 500 var(--t-11) / 1.25 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.verdict {
+  font: 600 var(--t-15) / 1.2 var(--sans);
+  letter-spacing: -0.01em;
+}
+.verdict-vod {
+  font: 500 var(--t-10) / 1.6 var(--mono);
+  letter-spacing: 0.08em;
+  padding: 1px 8px;
+}
+/* the meter: two rows of lit dots, yours from the left, theirs from the right */
+.win-bar {
+  height: 10px;
+  border-radius: 999px;
+  background: var(--team-b);
+  -webkit-mask: radial-gradient(circle, #000 2.6px, transparent 3px) 0 50% / 8px 10px repeat-x;
+  mask: radial-gradient(circle, #000 2.6px, transparent 3px) 0 50% / 8px 10px repeat-x;
+}
+.win-fill {
+  border-radius: 0;
+  box-shadow: none;
+}
+.win-half {
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--ground);
+}
+.win-before {
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  margin-left: -2px;
+}
+.winstrip.is-empty .win-bar {
+  background: #3b2d78;
+}
+.win-progress {
+  bottom: -7px;
+}
+
+/* team bars above and below the plate */
+.teambar-name {
+  font-size: var(--t-15);
+  font-weight: 650;
+}
+.team-dot {
+  width: 9px;
+  height: 9px;
+}
+.team-0 .team-dot {
+  box-shadow: 0 0 8px var(--team-a);
+}
+.team-1 .team-dot {
+  box-shadow: 0 0 8px var(--team-b);
+}
+.teambar-level select {
+  border-radius: 999px;
+  padding: 0 6px;
+}
+.augment-slot {
+  height: 26px;
+  border-radius: 999px;
+  padding: 0 10px;
+}
+.augment-slot.empty {
+  width: 26px;
+}
+.augment-slot::before,
+.augment-gem {
+  transform: none;
+  border-radius: 50%;
+}
+.teambar-swap {
+  height: 26px;
+  padding: 0 10px;
+}
+.plate-empty {
+  background: rgb(20 12 46 / 0.94);
+  padding: 9px 16px;
+}
+
+/* transport */
+.play-btn {
+  width: 34px;
+  height: 34px;
+}
+
+/* ------------------------------------------------------------------ the plate */
+
+.plate.is-board .hex.team-0:hover {
+  fill: #1f2058;
+  stroke: rgb(79 227 240 / 0.5);
+}
+.plate.is-board .hex.team-1:hover {
+  fill: #2c1648;
+  stroke: rgb(255 61 139 / 0.5);
+}
+.hex.team-0.selected,
+.hex.team-0.drop {
+  fill: #1d2a60;
+}
+.hex.team-1.selected,
+.hex.team-1.drop {
+  fill: #361650;
+}
+.plate-coord {
+  font-size: 12px;
+  letter-spacing: 0.06em;
+}
+
+/* tokens: a dark disc of cost-coloured LED dots, the monogram over it */
+.token-shadow {
+  fill: rgb(5 0 20 / 0.5);
+}
+.token-disc {
+  fill: var(--sunk);
+}
+.token-cost-wash {
+  opacity: 0.95;
+}
+.token-mono {
+  font: 750 21px var(--sans);
+  letter-spacing: -0.01em;
+  stroke: var(--sunk);
+  stroke-width: 5px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+.token-ring {
+  stroke-width: 3;
+}
+.team-0 .token-ring {
+  filter: drop-shadow(0 0 4px rgb(79 227 240 / 0.55));
+}
+.team-1 .token-ring {
+  filter: drop-shadow(0 0 4px rgb(255 61 139 / 0.55));
+}
+.token-stars path {
+  fill: var(--ink);
+  stroke: var(--ground);
+  stroke-width: 2.2;
+}
+.star-3 .token-stars path {
+  fill: var(--brass);
+  filter: drop-shadow(0 0 3px rgb(255 210 63 / 0.7));
+}
+.token-item rect {
+  rx: 4px;
+  fill: var(--slate-2);
+}
+.token-item text {
+  font-family: var(--mono);
+  font-weight: 600;
+  fill: var(--ink);
+}
+.preview-arrow {
+  filter: drop-shadow(0 0 6px rgb(255 210 63 / 0.6));
+}
+
+/* list portraits: the same LED disc in a rounded square */
+.portrait {
+  border-radius: 9px;
+  background:
+    radial-gradient(circle, color-mix(in srgb, var(--cost) 85%, transparent) 1.1px, transparent 1.5px) 50% 50% / 4px 4px,
+    var(--sunk);
+}
+.portrait-mono {
+  font-weight: 750;
+  font-size: calc(var(--size) * 0.38);
+  text-shadow:
+    0 0 2px var(--sunk),
+    0 0 2px var(--sunk),
+    0 0 4px var(--sunk);
+}
+.portrait-mono::before {
+  display: none;
+}
+.capture-unit .portrait {
+  border-radius: 50%;
+}
+.item-icon {
+  border-radius: 7px;
+  background: var(--slate-2);
+}
+.item-mono {
+  font-family: var(--mono);
+  color: var(--ink);
+}
+
+/* ------------------------------------------------------------------ narrow widths */
+
+@media (max-width: 1599px) {
+  .engine-chip .chip-long {
+    display: none;
+  }
+  .engine-chip .chip-short {
+    display: inline;
+  }
+}
+
+@media (max-width: 1379px) {
+  .nm-nav {
+    gap: 18px;
+    font-size: 14px;
+  }
+}
+@media (max-width: 1279px) {
+  .nm-nav {
+    display: none;
+  }
+  .nm-menu {
+    display: block;
+  }
+}
+@media (max-width: 899px) {
+  .nm-brand {
+    grid-area: mark;
+  }
+  .masthead {
+    padding: 10px 14px;
+  }
+}
+@media (max-width: 599px) {
+  .engine-chip .chip-short {
+    display: none;
+  }
+  .masthead-tools {
+    gap: 2px;
+  }
+  /* both readouts on one row, the verdict under them */
+  .winstrip {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas: "a b" "mid mid" "bar bar";
+    row-gap: 10px;
+  }
+  .win-side,
+  .win-side.team-1 {
+    flex-direction: row;
+    align-items: center;
+  }
+  .win-pct {
+    font-size: 2rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nm-nav a[aria-current="page"]::after {
+    box-shadow: none;
+  }
+}

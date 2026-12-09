@@ -1,3 +1,4 @@
+import { NASHMAX } from "../brand";
 import { monogram } from "../data/schema";
 import { ARENA_HEXES, TEAM_ROWS, boardXY, traceHex } from "../lib/hex";
 import { INK, TEAM_INK, costInk, type PlateLayout } from "../lib/plate";
@@ -15,7 +16,7 @@ export interface RenderOptions {
 
 const TOKEN = 0.6;
 const SANS = '"Geist Variable", system-ui, sans-serif';
-const MONO = '"JetBrains Mono Variable", ui-monospace, monospace';
+const MONO = NASHMAX ? '"Geist Mono", ui-monospace, monospace' : '"JetBrains Mono Variable", ui-monospace, monospace';
 
 const easeOut = (p: number) => 1 - (1 - p) ** 3;
 const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
@@ -23,6 +24,36 @@ const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
 function alpha(hex: string, a: number): string {
   const n = parseInt(hex.slice(1), 16);
   return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
+}
+
+/*
+ * NashMax tokens are lit dot clusters (no game art): a disc of cost-coloured LED dots, the
+ * same pitch as the SVG board's (5 plate units for a 30-unit token). Sprites are cached by
+ * colour and pixel radius.
+ */
+const ledSprites = new Map<string, HTMLCanvasElement>();
+function ledSprite(color: string, radius: number): HTMLCanvasElement {
+  const r = Math.max(4, Math.round(radius));
+  const key = `${color}:${r}`;
+  const cached = ledSprites.get(key);
+  if (cached) return cached;
+  if (ledSprites.size > 96) ledSprites.clear();
+  const sprite = document.createElement("canvas");
+  sprite.width = sprite.height = r * 2;
+  const g = sprite.getContext("2d")!;
+  const pitch = r / 6;
+  const dot = pitch * 0.3;
+  g.fillStyle = color;
+  for (let y = r - pitch * Math.floor(r / pitch); y < r * 2; y += pitch) {
+    for (let x = r - pitch * Math.floor(r / pitch); x < r * 2; x += pitch) {
+      if (Math.hypot(x - r, y - r) > r - dot * 1.4) continue;
+      g.beginPath();
+      g.arc(x, y, dot, 0, Math.PI * 2);
+      g.fill();
+    }
+  }
+  ledSprites.set(key, sprite);
+  return sprite;
 }
 
 export function drawArena(ctx: CanvasRenderingContext2D, layout: PlateLayout): void {
@@ -65,13 +96,23 @@ function drawToken(ctx: CanvasRenderingContext2D, pose: Pose, cx: number, cy: nu
     const side = Math.min(image.naturalWidth, image.naturalHeight);
     ctx.drawImage(image, (image.naturalWidth - side) / 2, (image.naturalHeight - side) / 2, side, side, cx - radius, cy - radius, radius * 2, radius * 2);
   } else {
-    ctx.fillStyle = alpha(costInk(unit.cost), 0.3);
-    ctx.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
-    ctx.fillStyle = INK.ink;
-    ctx.font = `600 ${Math.round(radius * 0.78)}px ${SANS}`;
+    const label = monogram(unit.summon_name || unit.name);
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText(monogram(unit.summon_name || unit.name), cx, cy + radius * 0.04);
+    if (NASHMAX) {
+      ctx.drawImage(ledSprite(costInk(unit.cost), radius), cx - radius, cy - radius, radius * 2, radius * 2);
+      ctx.font = `700 ${Math.round(radius * 0.74)}px ${SANS}`;
+      ctx.lineJoin = "round";
+      ctx.lineWidth = Math.max(2, radius * 0.2);
+      ctx.strokeStyle = INK.slate;
+      ctx.strokeText(label, cx, cy + radius * 0.04);
+    } else {
+      ctx.fillStyle = alpha(costInk(unit.cost), 0.3);
+      ctx.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
+      ctx.font = `600 ${Math.round(radius * 0.78)}px ${SANS}`;
+    }
+    ctx.fillStyle = INK.ink;
+    ctx.fillText(label, cx, cy + radius * 0.04);
   }
   ctx.restore();
 
@@ -137,7 +178,7 @@ function drawBadge(ctx: CanvasRenderingContext2D, text: string, cx: number, cy: 
   ctx.textBaseline = "middle";
   const width = ctx.measureText(text).width + size * 0.9;
   const height = size * 1.5;
-  ctx.fillStyle = "rgba(5,7,11,0.9)";
+  ctx.fillStyle = INK.badge;
   ctx.beginPath();
   ctx.roundRect(cx - width / 2, cy - height / 2, width, height, height / 2);
   ctx.fill();

@@ -1,5 +1,7 @@
 import { ArrowUpDown, CircleHelp, Link2, Redo2, RefreshCw, Undo2 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { NASHMAX } from "./brand";
+import { SiteBrand, SiteMenu } from "./components/Brand";
 import { CaptureStage, type CaptureHandle } from "./components/CaptureStage";
 import { Plate, type PlateHandle } from "./components/Plate";
 import { PlaysPanel, type OptimizeState } from "./components/PlaysPanel";
@@ -56,7 +58,9 @@ function BootScreen({ boot, onRetry }: { boot: Boot; onRetry: () => void }) {
     <div className="app">
       <header className="masthead">
         <Wordmark />
-        <span className="masthead-title">{boot.phase === "error" ? "Could not open the lab" : "Setting up the drafting table"}</span>
+        <span className="masthead-title">
+          {boot.phase === "error" ? (NASHMAX ? "Could not open the solver" : "Could not open the lab") : NASHMAX ? "Starting the positioning solver" : "Setting up the drafting table"}
+        </span>
         <span className={`engine-chip ${boot.phase === "error" ? "is-error" : "is-pending"}`}>
           <span className="engine-dot" aria-hidden="true" />
           {boot.phase === "error" ? "Engine: not started" : "Engine: starting"}
@@ -108,6 +112,7 @@ function BootScreen({ boot, onRetry }: { boot: Boot; onRetry: () => void }) {
 }
 
 function Wordmark() {
+  if (NASHMAX) return <SiteBrand />;
   return (
     <span className="wordmark">
       <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
@@ -619,7 +624,7 @@ function Studio({ data }: { data: GameData }) {
           signal: controller.signal,
           onProgress: (progress) => setExporting((current) => (current.busy ? { ...current, progress } : current)),
         });
-        downloadBlob(blob, `fight-lab-${kind === "split" ? "before-after" : "replay"}-${Date.now().toString(36)}.gif`);
+        downloadBlob(blob, `${NASHMAX ? "nashmax" : "fight-lab"}-${kind === "split" ? "before-after" : "replay"}-${Date.now().toString(36)}.gif`);
         setExporting({ busy: false, progress: 1, error: null });
         say(`GIF saved (${(blob.size / 1024 / 1024).toFixed(1)} MB)`);
       } catch (error) {
@@ -778,6 +783,7 @@ function Studio({ data }: { data: GameData }) {
             <Link2 size={15} aria-hidden="true" />
             Copy share link
           </button>
+          {NASHMAX && <SiteMenu />}
         </div>
       </header>
 

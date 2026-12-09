@@ -1,4 +1,4 @@
-import { createReadStream, existsSync, statSync } from "node:fs";
+import { createReadStream, existsSync, rmSync, statSync } from "node:fs";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { dirname, extname, join, normalize, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -68,13 +68,43 @@ function devRuntimeData(): Plugin {
   };
 }
 
-export default defineConfig({
-  // Relative base: the same `dist/` works under a sub-path (GitHub Pages) and at a
-  // domain root (Vercel, Cloudflare Pages).
-  base: "./",
-  plugins: [react(), devRuntimeData()],
-  worker: { format: "es" },
-  build: { target: "es2022", chunkSizeWarningLimit: 900 },
-  server: { port: 5191 },
-  preview: { port: 4191 },
+/**
+ * `--mode nashmax`: the positioning solver for the NashMax site's Solvers tab. It builds into
+ * the site's checkout (`../nashmax-site/docs/solvers`, or NASHMAX_OUT), takes the site's head
+ * tags, and ships no game art, so the champion, item and augment icons are left out.
+ */
+function nashmaxSite(outDir: string): Plugin {
+  return {
+    name: "nashmax-site",
+    transformIndexHtml(html) {
+      return html
+        .replace(/<meta name="theme-color"[^>]*>/, '<meta name="theme-color" content="#140c2e" />')
+        .replace(/<meta\s+name="description"[\s\S]*?\/>/, '<meta name="description" content="Simulate any Teamfight Tactics fight in your browser, then let the solver find the positioning, item swaps and upgrades that would have won it." />')
+        .replace(/<meta property="og:title"[^>]*>/, '<meta property="og:title" content="Positioning solver · NashMax" />')
+        .replace(/<meta property="og:description"[^>]*>/, '<meta property="og:description" content="Find the positioning that wins the fight." />')
+        .replace(/<link\s+rel="icon"[\s\S]*?\/>/, '<link rel="icon" type="image/svg+xml" href="../favicon.svg" />\n    <link rel="apple-touch-icon" href="../apple-touch-icon.png" />')
+        .replace(/<title>[^<]*<\/title>/, "<title>Positioning solver · NashMax</title>");
+    },
+    closeBundle() {
+      rmSync(join(outDir, "icons"), { recursive: true, force: true });
+    },
+  };
+}
+
+export default defineConfig(({ mode }) => {
+  const nashmax = mode === "nashmax";
+  const outDir = nashmax ? resolve(process.env.NASHMAX_OUT ?? resolve(here, "../nashmax-site/docs/solvers")) : "dist";
+  return {
+    // Relative base: the same `dist/` works under a sub-path (GitHub Pages) and at a
+    // domain root (Vercel, Cloudflare Pages).
+    base: "./",
+    plugins: [react(), devRuntimeData(), ...(nashmax ? [nashmaxSite(outDir)] : [])],
+    resolve: {
+      alias: { "@brand/theme.css": resolve(here, nashmax ? "src/styles/nashmax.css" : "src/styles/fightlab.css") },
+    },
+    worker: { format: "es" },
+    build: { target: "es2022", chunkSizeWarningLimit: 900, outDir, emptyOutDir: true },
+    server: { port: 5191 },
+    preview: { port: 4191 },
+  };
 });

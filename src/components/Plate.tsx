@@ -1,4 +1,5 @@
 import { forwardRef, memo, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState, type Dispatch, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
+import { NASHMAX } from "../brand";
 import { costVar, monogram, type GameData } from "../data/schema";
 import type { BoardPayload, BoardUnit, Suggestion } from "../engine/types";
 import { ARENA_HEXES, COLS, ROWS, TEAM_ROWS, arenaToSlot, hexPoints, nearestHex, slotLabel, slotToArena, type ArenaHex, type Team } from "../lib/hex";
@@ -33,7 +34,10 @@ type Drag =
   | { kind: "new"; team: Team | null; unit: BoardUnit; x: number; y: number; over: ArenaHex | null; moved: true; startX: number; startY: number };
 
 const TOKEN_R = HEX_R * 0.6;
+/** Star pips: five-point stars, or bright dots on the NashMax LED board. */
+const STAR_GAP = NASHMAX ? 9.4 : 12.4;
 const STAR_PATH = (() => {
+  if (NASHMAX) return "M-3.6 0a3.6 3.6 0 1 0 7.2 0a3.6 3.6 0 1 0-7.2 0Z";
   let d = "";
   for (let i = 0; i < 10; i++) {
     const angle = (Math.PI / 5) * i - Math.PI / 2;
@@ -79,7 +83,7 @@ const UnitToken = memo(function UnitToken({
         <image href={icon} x={-TOKEN_R} y={-TOKEN_R} width={TOKEN_R * 2} height={TOKEN_R * 2} clipPath="url(#token-clip)" preserveAspectRatio="xMidYMid slice" onError={() => setBroken(true)} />
       ) : (
         <>
-          <circle className="token-cost-wash" r={TOKEN_R} />
+          <circle className="token-cost-wash" r={TOKEN_R} mask={NASHMAX ? "url(#led-mask)" : undefined} />
           <text className="token-mono" y={1} textAnchor="middle" dominantBaseline="middle">
             {monogram(champ?.name ?? "?")}
           </text>
@@ -88,9 +92,9 @@ const UnitToken = memo(function UnitToken({
       <circle className="token-ring" r={TOKEN_R} />
       {stars >= 3 && <circle className="token-keyline" r={TOKEN_R + 3.6} />}
       {level && level !== "sure" && <circle className={`token-doubt ${level}`} r={TOKEN_R + 7} />}
-      <g className="token-stars" transform={`translate(${-(stars - 1) * 6.2} ${-TOKEN_R - 3})`}>
+      <g className="token-stars" transform={`translate(${(-(stars - 1) * STAR_GAP) / 2} ${-TOKEN_R - 3})`}>
         {Array.from({ length: stars }, (_, i) => (
-          <path key={i} d={STAR_PATH} transform={`translate(${i * 12.4} 0)`} />
+          <path key={i} d={STAR_PATH} transform={`translate(${i * STAR_GAP} 0)`} />
         ))}
       </g>
       {unit.items.length > 0 && (
@@ -432,6 +436,17 @@ export const Plate = forwardRef<PlateHandle, PlateProps>(function Plate(
           <clipPath id="item-clip" clipPathUnits="objectBoundingBox">
             <rect width={1} height={1} rx={0.16} />
           </clipPath>
+          {NASHMAX && (
+            <>
+              {/* LED dots: a token's cost wash shows only through a grid of round holes. */}
+              <pattern id="led-dots" width={5} height={5} x={-2.5} y={-2.5} patternUnits="userSpaceOnUse">
+                <circle cx={2.5} cy={2.5} r={1.55} fill="#fff" />
+              </pattern>
+              <mask id="led-mask" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x={-TOKEN_R} y={-TOKEN_R} width={TOKEN_R * 2} height={TOKEN_R * 2}>
+                <circle r={TOKEN_R - 1.5} fill="url(#led-dots)" />
+              </mask>
+            </>
+          )}
           <marker id="arrow-head" viewBox="0 0 10 10" refX={7.5} refY={5} markerWidth={4.2} markerHeight={4.2} orient="auto-start-reverse">
             <path d="M0.5 1 L9 5 L0.5 9 L3 5 Z" className="arrow-head" />
           </marker>

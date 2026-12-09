@@ -5,7 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:nashmax": "vite --mode nashmax",
     "build": "tsc -b && vite build",
+    "build:nashmax": "tsc -b && vite build --mode nashmax",
     "typecheck": "tsc -b",
     "preview": "vite preview"
   },

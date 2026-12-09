@@ -1,3 +1,4 @@
+import { NASHMAX } from "../brand";
 import { GifWriter, PaletteBuilder } from "../lib/gif";
 import { INK, PLATE_H, PLATE_W, TEAM_INK, plateLayout } from "../lib/plate";
 import type { IconCache } from "./iconCache";
@@ -23,9 +24,9 @@ export interface GifRequest {
   signal?: AbortSignal;
 }
 
-const SERIF = '"Newsreader Variable", Georgia, serif';
+const SERIF = NASHMAX ? '"Geist Variable", system-ui, sans-serif' : '"Newsreader Variable", Georgia, serif';
 const SANS = '"Geist Variable", system-ui, sans-serif';
-const MONO = '"JetBrains Mono Variable", ui-monospace, monospace';
+const MONO = NASHMAX ? '"Geist Mono", ui-monospace, monospace' : '"JetBrains Mono Variable", ui-monospace, monospace';
 
 const HEADER = 58;
 const CAPTION = 34;
@@ -142,7 +143,7 @@ export async function exportReplayGif(request: GifRequest): Promise<Blob> {
     ctx.fillStyle = INK.ink3;
     ctx.fillText(request.engineLabel, GUTTER, height - 8);
     ctx.textAlign = "right";
-    ctx.fillText("TFT Fight Lab", width - GUTTER, height - 8);
+    ctx.fillText(NASHMAX ? "NashMax · Positioning solver" : "TFT Fight Lab", width - GUTTER, height - 8);
   };
 
   // Pass 1: learn a palette from frames spread across the fight.

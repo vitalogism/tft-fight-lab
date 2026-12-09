@@ -1,3 +1,4 @@
+import { NASHMAX } from "../brand";
 import { BOARD_H, BOARD_W, boardXY, slotToArena, type Team } from "./hex";
 
 /**
@@ -40,8 +41,8 @@ export function plateLayout(pixelWidth: number, offsetX = 0, offsetY = 0): Plate
   return { scale, R: HEX_R * scale, ox: offsetX + PLATE_PAD.left * scale, oy: offsetY + PLATE_PAD.top * scale };
 }
 
-/** Colours the canvas shares with the stylesheet tokens. */
-export const INK = {
+/** Colours the canvas shares with the stylesheet tokens (tokens.css, or nashmax.css in that build). */
+const FIGHT_LAB_INK = {
   ground: "#090c12",
   plate: "#0c1018",
   hexA: "#0f1722",
@@ -58,18 +59,37 @@ export const INK = {
   barTrack: "#05070b",
   mana: "#c9d4ea",
   shield: "#f4f6fa",
-} as const;
+  badge: "rgba(5,7,11,0.9)",
+};
+
+/** NashMax arcade night: cyan is your board, pink the opponent, coin yellow the winning play. */
+const NASHMAX_INK: typeof FIGHT_LAB_INK = {
+  ground: "#140c2e",
+  plate: "#170f36",
+  hexA: "#1a1747",
+  hexB: "#22133f",
+  hexLine: "rgba(200,185,255,0.13)",
+  ink: "#fff4f9",
+  ink2: "#dcd3ff",
+  ink3: "#a99fdc",
+  teamA: "#4fe3f0",
+  teamB: "#ff3d8b",
+  brass: "#ffd23f",
+  gain: "#7ff0c0",
+  slate: "#0f0926",
+  barTrack: "#0b0620",
+  mana: "#c8bfff",
+  shield: "#fff4f9",
+  badge: "rgba(15,9,38,0.92)",
+};
+
+export const INK = NASHMAX ? NASHMAX_INK : FIGHT_LAB_INK;
 
 export const TEAM_INK = [INK.teamA, INK.teamB] as const;
 
-export const COST_INK: Record<number, string> = {
-  1: "#8792a4",
-  2: "#4fae7b",
-  3: "#4f8fe0",
-  4: "#b06acb",
-  5: "#e0a53a",
-  7: "#f0d9e6",
-};
+export const COST_INK: Record<number, string> = NASHMAX
+  ? { 1: "#a9a2cc", 2: "#5fe0a0", 3: "#5fb4ff", 4: "#cf8cff", 5: "#ffc94d", 7: "#ffd6ec" }
+  : { 1: "#8792a4", 2: "#4fae7b", 3: "#4f8fe0", 4: "#b06acb", 5: "#e0a53a", 7: "#f0d9e6" };
 
 export function costInk(cost: number): string {
   return COST_INK[cost >= 7 ? 7 : Math.max(1, Math.min(5, cost))];

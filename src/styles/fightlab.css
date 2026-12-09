@@ -1,0 +1,5 @@
+/* The standalone Fight Lab's brand layer: its serif and mono faces. The NashMax build swaps
+   this file for nashmax.css (see vite.config.ts), so neither ships the other's fonts. */
+@import "@fontsource-variable/newsreader";
+@import "@fontsource-variable/newsreader/wght-italic.css";
+@import "@fontsource-variable/jetbrains-mono";

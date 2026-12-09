@@ -67,7 +67,7 @@
   font: 500 var(--t-11) / 1 var(--sans);
   font-style: normal;
   color: var(--brass);
-  border: 1px solid rgba(245, 185, 66, 0.4);
+  border: 1px solid color-mix(in srgb, var(--brass) 40%, transparent);
   border-radius: 999px;
   padding: 3px 7px;
 }
@@ -108,21 +108,21 @@
 }
 .engine-chip.is-wasm {
   color: var(--ink);
-  border-color: rgba(52, 211, 153, 0.4);
+  border-color: color-mix(in srgb, var(--gain) 40%, transparent);
 }
 .engine-chip.is-wasm .engine-dot {
   background: var(--gain);
 }
 .engine-chip.is-fallback {
   color: var(--brass);
-  border-color: rgba(245, 185, 66, 0.42);
+  border-color: color-mix(in srgb, var(--brass) 42%, transparent);
 }
 .engine-chip.is-fallback .engine-dot {
   background: var(--brass);
 }
 .engine-chip.is-error {
   color: var(--alert);
-  border-color: rgba(255, 155, 107, 0.45);
+  border-color: color-mix(in srgb, var(--alert) 45%, transparent);
 }
 .engine-chip.is-error .engine-dot {
   background: var(--alert);
@@ -199,8 +199,8 @@
   margin-left: 2px;
 }
 .btn-brass .kbd {
-  background: rgba(26, 19, 4, 0.14);
-  border-color: rgba(26, 19, 4, 0.28);
+  background: color-mix(in srgb, var(--brass-ink) 14%, transparent);
+  border-color: color-mix(in srgb, var(--brass-ink) 28%, transparent);
   color: var(--brass-ink);
 }
 
@@ -381,7 +381,7 @@
 }
 .tag-brass {
   color: var(--brass);
-  border-color: rgba(245, 185, 66, 0.45);
+  border-color: color-mix(in srgb, var(--brass) 45%, transparent);
 }
 
 .notice {
@@ -402,17 +402,17 @@
   color: var(--ink);
 }
 .notice-brass {
-  border-color: rgba(245, 185, 66, 0.35);
+  border-color: color-mix(in srgb, var(--brass) 35%, transparent);
   background: var(--brass-wash);
   color: #e9d6ab;
 }
 .notice-gain {
-  border-color: rgba(52, 211, 153, 0.32);
+  border-color: color-mix(in srgb, var(--gain) 32%, transparent);
   background: var(--gain-wash);
   color: #b9e6d4;
 }
 .notice-alert {
-  border-color: rgba(255, 155, 107, 0.4);
+  border-color: color-mix(in srgb, var(--alert) 40%, transparent);
   background: var(--alert-wash);
   color: #f2cdb9;
 }
@@ -521,7 +521,7 @@
   z-index: 90;
   display: grid;
   place-items: center;
-  background: rgba(9, 12, 18, 0.88);
+  background: color-mix(in srgb, var(--ground) 88%, transparent);
   backdrop-filter: blur(3px);
 }
 .drop-veil::before {
@@ -1102,7 +1102,7 @@
   top: -3px;
   bottom: -3px;
   width: 1px;
-  background: rgba(232, 236, 243, 0.6);
+  background: color-mix(in srgb, var(--ink) 60%, transparent);
 }
 .win-before {
   position: absolute;
@@ -1158,7 +1158,7 @@
 
 .stage-alert {
   padding: 7px 10px;
-  border: 1px solid rgba(255, 155, 107, 0.4);
+  border: 1px solid color-mix(in srgb, var(--alert) 40%, transparent);
   border-radius: var(--r-2);
   background: var(--alert-wash);
   font-size: var(--t-12);
@@ -1319,7 +1319,7 @@
   padding: 7px 13px;
   border: 1px solid var(--line-2);
   border-radius: 999px;
-  background: rgba(9, 12, 18, 0.92);
+  background: color-mix(in srgb, var(--ground) 92%, transparent);
   font-size: var(--t-12);
   color: var(--ink-2);
   text-align: center;
@@ -1648,7 +1648,7 @@
 }
 .play.pinned {
   background: var(--brass-wash);
-  border-color: rgba(245, 185, 66, 0.5);
+  border-color: color-mix(in srgb, var(--brass) 50%, transparent);
 }
 .play-main {
   grid-column: 1 / -1;
@@ -1714,7 +1714,7 @@
 }
 .play.applied .btn-apply {
   opacity: 1;
-  border-color: rgba(52, 211, 153, 0.4);
+  border-color: color-mix(in srgb, var(--gain) 40%, transparent);
   color: var(--gain);
 }
 .plays-loading .skeleton {
@@ -1900,7 +1900,7 @@
 }
 .stars-seg .segment[aria-checked="true"]:last-child {
   color: var(--brass);
-  box-shadow: inset 0 0 0 1px rgba(245, 185, 66, 0.5);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--brass) 50%, transparent);
 }
 .item-slots {
   display: flex;

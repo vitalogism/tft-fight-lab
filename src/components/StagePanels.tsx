@@ -7,6 +7,7 @@ import { tallyTraits } from "../lib/traits";
 import { SPEEDS, usePlayback, type Playback } from "../replay/playback";
 import { meterAt, type TraceModel } from "../replay/traceModel";
 import type { FightAction } from "../state/store";
+import { DotNum } from "./Brand";
 import { ChampIcon, Kbd, Popover, Segmented, pct } from "./primitives";
 
 /* ------------------------------------------------------------------ win strip */
@@ -93,7 +94,7 @@ export function WinStrip({
     <section className={`winstrip${busy ? " is-busy" : ""}${empty ? " is-empty" : ""}`} aria-label="Win probability">
       <div className="win-side team-0">
         <span className="win-name">{names[0]}</span>
-        <span className="win-pct num">{empty ? "—" : pct(shown)}</span>
+        <span className="win-pct num">{empty ? "—" : <DotNum text={pct(shown)} />}</span>
       </div>
       <div className="win-mid">
         {verdict ? (
@@ -139,7 +140,7 @@ export function WinStrip({
         </p>
       </div>
       <div className="win-side team-1">
-        <span className="win-pct num">{empty ? "—" : pct(1 - shown)}</span>
+        <span className="win-pct num">{empty ? "—" : <DotNum text={pct(1 - shown)} />}</span>
         <span className="win-name">{names[1]}</span>
       </div>
       <div
