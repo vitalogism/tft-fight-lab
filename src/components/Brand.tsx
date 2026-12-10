@@ -33,7 +33,7 @@ export function NashMaxLogo() {
 }
 
 const SITE_LINKS: Array<{ href: string; label: string; current?: boolean }> = [
-  { href: "../daily/", label: "Daily 5" },
+  { href: "../spot-check/", label: "Spot Check" },
   { href: "../#tutor", label: "Tutor" },
   { href: "./", label: "Solvers", current: true },
   { href: "../twitch/", label: "Twitch" },
