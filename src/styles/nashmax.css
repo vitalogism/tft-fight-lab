@@ -132,17 +132,22 @@ html {
 .nm-logo .lit {
   fill: var(--nashmax-lit);
 }
+/* the site's label voice (Geist Mono, upper case, tracked), as on every other NashMax page */
 .nm-nav {
   display: flex;
   align-items: center;
-  gap: 22px;
-  font-size: 14.5px;
-  font-weight: 500;
+  gap: 24px;
+  font: 500 12.5px / 1 var(--mono);
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
   color: var(--ink-2);
   white-space: nowrap;
 }
 .nm-nav a {
   position: relative;
+  padding: 12px 6px;
+  margin: 0 calc(-6px - 0.11em) 0 -6px;
+  border-radius: 10px;
   text-decoration: none;
   transition: color var(--fast) var(--ease);
 }
@@ -150,18 +155,32 @@ html {
 .nm-nav a[aria-current="page"] {
   color: var(--ink);
 }
-/* the current tab: one lit dot under it, the logo's dot language */
-.nm-nav a[aria-current="page"]::after {
+/* the current tab: one lit dot under it, the logo's dot language; hover shows it unlit */
+.nm-nav a::after {
   content: "";
   position: absolute;
   left: 50%;
-  bottom: -9px;
+  bottom: 0;
   width: 5px;
   height: 5px;
-  margin-left: -2.5px;
+  margin-left: calc(-2.5px - 0.055em);
   border-radius: 50%;
+  background: var(--ink-3);
+  opacity: 0;
+  transform: scale(0.4);
+  transition:
+    opacity var(--fast) var(--ease),
+    transform 0.3s var(--ease);
+}
+.nm-nav a:hover::after {
+  opacity: 1;
+  transform: none;
+}
+.nm-nav a[aria-current="page"]::after {
+  opacity: 1;
+  transform: none;
   background: var(--team-b);
-  box-shadow: 0 0 8px var(--team-b);
+  box-shadow: 0 0 8px rgb(255 61 139 / 0.5);
 }
 .nm-menu {
   display: none;
@@ -189,7 +208,7 @@ html {
   top: 46px;
   z-index: 70;
   display: grid;
-  width: 210px;
+  width: 224px;
   padding: 8px;
   border-radius: 20px;
   background: var(--slate-2);
@@ -197,18 +216,37 @@ html {
     inset 0 0 0 1px var(--line),
     0 24px 60px rgb(0 0 0 / 0.6);
 }
+/* a select list: a dot column, lit beside the current page */
 .nm-menu-sheet a {
-  padding: 11px 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
   border-radius: 13px;
-  font-size: var(--t-15);
-  font-weight: 500;
+  font: 500 13px / 1.2 var(--mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-2);
   text-decoration: none;
+}
+.nm-menu-sheet a::before {
+  content: "";
+  flex: none;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #3b2d78;
 }
 .nm-menu-sheet a:hover {
   background: var(--slate-3);
+  color: var(--ink);
 }
 .nm-menu-sheet a[aria-current="page"] {
-  color: var(--team-b);
+  color: var(--ink);
+}
+.nm-menu-sheet a[aria-current="page"]::before {
+  background: var(--team-b);
+  box-shadow: 0 0 8px rgb(255 61 139 / 0.5);
 }
 
 .masthead-title {
@@ -645,7 +683,8 @@ html {
 @media (max-width: 1379px) {
   .nm-nav {
     gap: 18px;
-    font-size: 14px;
+    font-size: 12px;
+    letter-spacing: 0.09em;
   }
 }
 @media (max-width: 1279px) {
