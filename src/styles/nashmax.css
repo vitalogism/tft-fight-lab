@@ -338,6 +338,26 @@ html {
 .rail-tabs .segment {
   height: 26px;
 }
+/* Chrome speaks the site's label voice (Geist Mono, upper case, tracked): mode switches,
+ * toolbar utilities (Swap, Export GIF, Load image) and the masthead's share pill. The primary
+ * action (Find winning plays), player-named actions and champion chips stay in Geist. */
+.segment,
+.btn-quiet,
+.masthead-tools .btn-line {
+  font: 500 var(--t-11) / 1 var(--mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.btn-quiet,
+.masthead-tools .btn-line {
+  padding-right: calc(13px - 0.1em);
+}
+.segment {
+  padding-right: calc(10px - 0.1em);
+}
+.masthead-tools .btn-line {
+  font-weight: 600;
+}
 .field {
   height: 30px;
   padding: 0 10px;
@@ -709,6 +729,12 @@ html {
   }
   .masthead-tools {
     gap: 2px;
+  }
+  /* the share pill folds to its link icon on a phone (app.css); keep the label voice out of it */
+  .masthead-tools .btn-line {
+    padding: 0;
+    font-size: 0;
+    letter-spacing: 0;
   }
   /* both readouts on one row, the verdict under them */
   .winstrip {
