@@ -33,10 +33,10 @@ export function NashMaxLogo() {
 }
 
 const SITE_LINKS: Array<{ href: string; label: string; current?: boolean }> = [
-  { href: "../watch/", label: "Watch" },
+  { href: "../daily/", label: "Daily 5" },
   { href: "../#tutor", label: "Tutor" },
   { href: "./", label: "Solvers", current: true },
-  { href: "../streamers/", label: "Streamers" },
+  { href: "../twitch/", label: "Twitch" },
 ];
 
 /** Logo and the site's main navigation, with Solvers as the current tab. */
