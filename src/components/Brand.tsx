@@ -34,7 +34,7 @@ export function NashMaxLogo() {
 
 const SITE_LINKS: Array<{ href: string; label: string; current?: boolean }> = [
   { href: "../spot-check/", label: "Spot Check" },
-  { href: "../#tutor", label: "Tutor" },
+  { href: "../tutor/", label: "Tutor" },
   { href: "./", label: "Solvers", current: true },
   { href: "../twitch/", label: "Twitch" },
 ];
@@ -76,12 +76,14 @@ export function SiteMenu() {
   );
 }
 
-/** Riot's fan-content notice, as in the site's footer. */
+/** Riot's Legal Jibber Jabber and trademark notice, with the legal links, as in the site's footer. */
 export function RiotNotice() {
   return (
     <p className="rail-fine nm-legal">
-      NashMax isn’t endorsed by Riot Games and doesn’t reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot
-      Games properties. Riot Games, Teamfight Tactics and all associated properties are trademarks or registered trademarks of Riot Games, Inc.
+      NashMax was created under Riot Games’ “Legal Jibber Jabber” policy using assets owned by Riot Games. Riot Games does not endorse or sponsor
+      this project. NashMax isn’t endorsed by Riot Games and doesn’t reflect the views or opinions of Riot Games or anyone officially involved in
+      producing or managing Riot Games properties. Riot Games, Teamfight Tactics and all associated properties are trademarks or registered
+      trademarks of Riot Games, Inc. <a href="../terms/">Terms of Service</a> · <a href="../privacy/">Privacy Policy</a>
     </p>
   );
 }

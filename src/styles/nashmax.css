@@ -684,6 +684,15 @@ html {
   line-height: 1.55;
   color: var(--ink-3);
 }
+.nm-legal a {
+  color: var(--ink-2);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+}
+.nm-legal a:hover {
+  color: var(--ink);
+}
 .help .nm-legal {
   margin-top: 14px;
   padding: 12px 0 0;
