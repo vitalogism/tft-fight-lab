@@ -1,6 +1,6 @@
 # TFT Set 19 Fight Lab
 
-Interactive Teamfight Tactics **Set 19 (Patch 19.1c)** combat simulator and counterfactual positioning lab — running **100% in your browser** via our exact Rust combat engine compiled to WebAssembly.
+Interactive Teamfight Tactics **Set 19 (Patch 19.2b)** combat simulator and counterfactual positioning lab — running **100% in your browser** via our exact Rust combat engine compiled to WebAssembly.
 
 ## What You Can Do
 - **Simulate Any Fight (`96` symmetric trials + tick-by-tick replay):** Drag and drop units on the 8×7 hex board, edit star levels, items, augments, and traits, and watch animated combat replays with live damage/cast/kill breakdowns.

@@ -93,7 +93,7 @@ export interface GameData {
   itemIcon: (id: number) => string | null;
 }
 
-export const PATCH_LABEL = "19.1c";
+export const PATCH_LABEL = "19.2b";
 
 const BASE = import.meta.env.BASE_URL;
 
